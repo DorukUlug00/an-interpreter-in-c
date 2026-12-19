@@ -38,10 +38,19 @@ void get_next_token(char *text) {
 
     // if this character is a digit, it is an INT token; else it is OP token
     if (is_digit(c)) {
+        int cur_number = c - '0'; 
+        current_pos++;
+        c = text[current_pos];
+        while (is_digit(c)) {
+            cur_number = cur_number * 10 + c - '0';
+            current_pos++;
+            c = text[current_pos];
+        }
+        current_pos--;
         current_token = (Token) {
             .type = (INT),
             .value = {
-                .int_value = c - '0'
+                .int_value = cur_number
             }
         };
     } else if (is_add_or_sub_op(c)){
@@ -85,30 +94,34 @@ void parse(int type) {
 
 int interpret(char *text) {
     // from the input text, create tokens --> tokenizer (read from text to tokens)
+    int result;
+
     current_pos = 0;
     get_next_token(text);
     parse(INT);
 
-    int left = current_token.value.int_value; 
+    result = current_token.value.int_value; 
 
     current_pos++;
 
-    get_next_token(text);
-    parse(OP);
-    int op = current_token.value.op;
+    while (text[current_pos] != '\0' && text[current_pos] != '\n') {
+        get_next_token(text);
+        parse(OP);
+        int op = current_token.value.op;
 
-    current_pos++;
+        current_pos++;
 
-    get_next_token(text);
-    parse(INT);
-    int right = current_token.value.int_value; 
+        get_next_token(text);
+        parse(INT);
+        int right = current_token.value.int_value; 
 
-    int result;
+        current_pos++;
 
-    if (op == '+') {
-        result = left + right;
-    } else if (op == '-') {
-        result = left - right;
+        if (op == '+') {
+            result += right;
+        } else if (op == '-') {
+            result -= right;
+        }
     }
 
     return result;
