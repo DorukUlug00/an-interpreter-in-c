@@ -83,7 +83,7 @@ void parse(int type) {
     }
 }
 
-void interpret(char *text) {
+int interpret(char *text) {
     // from the input text, create tokens --> tokenizer (read from text to tokens)
     current_pos = 0;
     get_next_token(text);
@@ -103,22 +103,30 @@ void interpret(char *text) {
     parse(INT);
     int right = current_token.value.int_value; 
 
-    int result = left + right;
+    int result;
 
-    printf("%d\n", result);
+    if (op == '+') {
+        result = left + right;
+    } else if (op == '-') {
+        result = left - right;
+    }
+
+    return result;
 }
  
 int main() {
     char s[INPUT_LENGTH];
     printf("Initializing interpreter...\n");
 
+    int result = 0;
     // we will allocate in stack, no need to allocate memory
     while (true) {
         //getc(stdin); //getchar() is equivalent as it directly gets from standard input
         printf(">>> ");
         fgets(s, INPUT_LENGTH, stdin); // stop reading EOF or new line
 
-        interpret(s);
+        result = interpret(s);
+        printf("%d\n", result);
     }
 }
 
