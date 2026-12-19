@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdbool.h>
+#include <stdlib.h>
 
 #define INPUT_LENGTH 1000
 
@@ -43,20 +44,57 @@ void get_next_token(char *text) {
             }
         };
     }
+}
 
-    current_pos++;
+char * get_token_type_str(int type) {
+    return type == INT ? "INT" : "OP";
+}
+
+// represents the token as string in given string s
+void token_str(Token token, char *s) {
+    char *type_str = get_token_type_str(token.type);
+    if (token.type == INT) {
+        int value = token.value.int_value;
+        sprintf(s, "Token (type=%s, value=%d)", type_str, value);
+    } else {
+        char op = token.value.op;
+        sprintf(s, "Token (type=%s, value=%c)", type_str, op);
+    }
 }
 
 void parse(int type) {
     if (current_token.type != type) {
-        exit("Syntax error: Expected token type of type %d, but received type %d\n", type, current_token.type);
+        char s[100];
+        token_str(current_token, s);
+        printf("%s\n", s);
+        printf("Syntax error at position %d: Expected token type of type %s, but received type %s\n", current_pos, get_token_type_str(type), get_token_type_str(current_token.type));
+        exit(-1);
     }
 }
 
 void interpret(char *text) {
     // from the input text, create tokens --> tokenizer (read from text to tokens)
+    current_pos = 0;
     get_next_token(text);
-    printf("type = %d, value = %d", current_token.type, current_token.value.int_value);
+    parse(INT);
+
+    int left = current_token.value.int_value; 
+
+    current_pos++;
+
+    get_next_token(text);
+    parse(OP);
+    int op = current_token.value.op;
+
+    current_pos++;
+
+    get_next_token(text);
+    parse(INT);
+    int right = current_token.value.int_value; 
+
+    int result = left + right;
+
+    printf("%d\n", result);
 }
  
 int main() {
