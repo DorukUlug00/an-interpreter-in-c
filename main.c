@@ -24,8 +24,16 @@ bool is_digit(char c) {
     return (c >= '0' && c <= '9');
 }
 
+bool is_add_or_sub_op(char c) {
+    return c == '+' || c == '-';
+}
+
 // set the current token
-void get_next_token(char *text) {
+void get_next_token(char *text) { 
+    while (text[current_pos] == ' ') {
+        current_pos++;
+    }
+
     char c = text[current_pos];
 
     // if this character is a digit, it is an INT token; else it is OP token
@@ -36,13 +44,16 @@ void get_next_token(char *text) {
                 .int_value = c - '0'
             }
         };
-    } else {
+    } else if (is_add_or_sub_op(c)){
         current_token = (Token) {
             .type = (OP),
             .value = {
                 .op = c
             }
         };
+    } else {
+        printf("Invalid character at position %d\n", current_pos);
+        exit(-1);
     }
 }
 
@@ -56,7 +67,7 @@ void token_str(Token token, char *s) {
     if (token.type == INT) {
         int value = token.value.int_value;
         sprintf(s, "Token (type=%s, value=%d)", type_str, value);
-    } else {
+    } else if (token.type == OP) {
         char op = token.value.op;
         sprintf(s, "Token (type=%s, value=%c)", type_str, op);
     }
