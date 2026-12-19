@@ -23,6 +23,7 @@ bool is_digit(char c) {
     return (c >= '0' && c <= '9');
 }
 
+// set the current token
 void get_next_token(char *text) {
     char c = text[current_pos];
 
@@ -42,17 +43,20 @@ void get_next_token(char *text) {
             }
         };
     }
+
+    current_pos++;
+}
+
+void parse(int type) {
+    if (current_token.type != type) {
+        exit("Syntax error: Expected token type of type %d, but received type %d\n", type, current_token.type);
+    }
 }
 
 void interpret(char *text) {
     // from the input text, create tokens --> tokenizer (read from text to tokens)
     get_next_token(text);
-
-    char c;
-    while ((c = *text) != '\0') {
-        printf("%c\n", c);
-        text++;
-    }
+    printf("type = %d, value = %d", current_token.type, current_token.value.int_value);
 }
  
 int main() {
